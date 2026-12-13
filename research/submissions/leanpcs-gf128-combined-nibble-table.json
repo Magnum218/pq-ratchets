@@ -1,0 +1,33 @@
+{
+  "schema_version": 3,
+  "problem": "pq-ratchets",
+  "kind": "algorithm",
+  "title": "Combined nibble table GF(2^128) coset fold at 10,110 gas",
+  "claim": "foldCoset8 uses 10,110 worst-case successful-call execution gas in a 1,488-byte Prague runtime, down from the 161,193 baseline and below the 11,740 credited frontier by more than the 1,600 min step. One combined 16-entry nibble table per challenge (entry[n]=clmul64(n,a0)|clmul64(n,a1)<<128) serves both Horner passes, replacing three separate carryless multiplications per fold with two table passes. Anvil measurement calibrated exactly to the 161,193 reference; 362 differential cases vs a Python GF model from the reference, 0 mismatch. Pinned checker is production evidence.",
+  "novelty": "Versus the reference scalar mulfield, the combined table packs both tower halves into one memory entry so a single Morton-spread nibble stream drives both cross terms; table build uses ruler differences D1/D3/D7/D15 with shift tricks that cannot contaminate the opposite 128-bit half.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanPCS eip-draft-mulfield.md at 38432076 (pinned reference, MIT)",
+      "relationship": "Reimplements pinned reference semantics; frontier and open-PR artifacts for this target were not read. Nibble-table carryless multiplication is a standard technique."
+    }
+  ],
+  "research_direction": "Table-driven carryless arithmetic for binary-tower fields",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Developed independently from pinned Reference.sol and AGENTS.md only; frontier/open-PR artifacts not read. Search limited to AGENTS target table and credited ledger best 11,740; overlap with concurrent open PRs cannot be excluded."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/leanpcs-gf128-combined-nibble-table.json",
+    "reproduce": "pnp check research/submissions/leanpcs-gf128-combined-nibble-table.json rebuilds with solc 0.8.37 via-IR optimize-runs 3000 prague metadata none; pnp preflight PR_NUMBER --wait runs pinned isolated checker.",
+    "ratchet": "leanpcs-gf128-mulfield-coset8-evm"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8EcB820a21651bEE8093599A429219d4Dff9628F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Independent Solidity/Yul implementation and differential testing by contributor coding agent (Muse Spark) from pinned reference; upstream leanPCS MIT, SPDX retained."
+  },
+  "limitations": "Margin over the rung threshold is 30 gas; equivalence covers success flag/returndata at zero value, revert payloads not compared. 10,110 remains above the 3,000 hard bound."
+}
